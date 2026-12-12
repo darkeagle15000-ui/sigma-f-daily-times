@@ -1,0 +1,47 @@
+name: Extract SIGMA Website ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Extract website
+        run: |
+          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "ZIP tidak ditemukan"
+            exit 1
+          fi
+
+          mkdir /tmp/sigma_extract
+          unzip -q "$ZIP" -d /tmp/sigma_extract
+
+          cd /tmp/sigma_extract
+          COUNT=$(find . -mindepth 1 -maxdepth 1 | wc -l)
+
+          if [ "$COUNT" -eq 1 ] && [ -d "$(find . -mindepth 1 -maxdepth 1 -type d | head -n 1)" ]; then
+            SRC=$(find . -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          else
+            SRC="."
+          fi
+
+          cp -a "$SRC"/. "$GITHUB_WORKSPACE"/
+          rm -f "$GITHUB_WORKSPACE"/*.zip
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract SIGMA website files" || exit 0
+          git push
