@@ -1,0 +1,50 @@
+SIGMA F DAILY TIMES
+Build: 2026-12-09 — Rewards / Shop Language + Live Streak Flame
+
+What changed
+- Rewards, Rewards Shop, Streak, and Coins pages now ship with English default copy.
+- Indonesian translations remain available when Bahasa Indonesia is selected.
+- Dynamically rendered Shop cards, item descriptions, inventory actions, mission cards, profile status, and leaderboard messages now use the selected language.
+- Settings application refreshes Rewards localization after local or Google-account preferences are applied.
+- The Day Streak now has a persistent, animated flame indicator on Home and the Streak page. It lights when the current streak is active; it is not a toast/notification.
+- The streak count and flame status update from the existing activity streak data. Opening or refreshing the page does not add a streak day.
+- Space Grotesk is explicitly applied to Rewards, Shop, and Streak headings; DM Sans remains the body font.
+- CSS and JS cache-busting versions were updated.
+
+Safety / integrity
+- Sigma Coins remain virtual points with no monetary value.
+- No API keys, Worker secrets, or new payment features were added.
+- Founder recognition continues to depend on the existing authenticated founder UID check.
+
+Validation
+- Node.js syntax checks passed for script.js, rewards.js, and locale-fix.js.
+- HTML page-copy inspection passed for Rewards, Streak, Coins, and Shop default English text.
+- Shop item-description translation coverage was checked against the shop/founder item IDs.
+- ZIP integrity passed after packaging.
+- A live browser render/Firebase end-to-end check could not be completed in this environment; please verify after deployment.
+
+PWA loader fix v3: news loading no longer reopens the one-time splash overlay.
+
+
+2026-12-12 PERFORMANCE FIX
+- Optimized localization MutationObserver to avoid recursively traversing entire subtrees for each attribute change.
+- Service worker cache bumped to v4.
+
+
+2026-12-12 STABLE STARTUP RUNTIME FIX
+- Root-cause fix: locale-fix.js previously attempted Element.closest() on HTML comment nodes during applySettings(), which stopped initializeApp() before bindEvents() and loadNews().
+- Translation now ignores unsupported node types and traps localization-only errors so the main app can continue.
+- Removed full-document MutationObserver and added scoped translation refreshes after dynamic content is rendered.
+- Preserved Founder Vault, 4 founder-exclusive items, Infinite Coins UI, 33-entry Shop, Rewards, Streak, PWA and existing Worker settings.
+- Updated app asset query strings and Service Worker cache to v7.
+- Validation: syntax, HTML IDs/local assets, browser DOM with mocked news response, Home-to-Shop navigation, 33 Shop entries, and Founder UI with simulated founder auth were checked. Live Firebase/device checks remain required after deployment.
+
+
+2026-12-12 DAILY CROSSWORD ROTATION — PWA v8
+- Corrected a mismatch between the defined date-based word picker and the active crossword renderer: the renderer previously used a fixed hard-coded four-word board.
+- Added a 17-board English deck and a 12-board Indonesian deck of checked 5x5 crosswords.
+- Board selection is deterministic by Asia/Jakarta calendar date. It does not shuffle on refresh, and it changes on the next Jakarta day.
+- Added a one-minute midnight check only while the Crossword page is visible.
+- Clears the previous hidden scoring-input container before each render so language/date refreshes do not duplicate the score inputs.
+- Bumped script asset cache-buster and Service Worker cache to v8.
+- Validation: all 29 boards checked for letter conflicts, grid bounds, and bilingual clues; consecutive-day rotation checked; JavaScript syntax checks passed.

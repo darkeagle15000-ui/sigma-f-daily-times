@@ -1,0 +1,12 @@
+SIGMA F DAILY TIMES — PERFORMANCE / STARTUP FIX NOTES
+Build 12 December 2026
+
+This file supersedes the earlier preliminary performance note. The confirmed
+blocker in the uploaded build was not only page weight: locale-fix.js threw a
+TypeError when Element.closest() was called on an HTML comment node. That stopped
+app initialization before news loading and button binding.
+
+The current build skips non-element/non-text nodes, catches localization-only
+errors, removes the document-wide MutationObserver, and refreshes translation
+only after the app renders the relevant dynamic section. Service Worker cache is
+now v7. See START_HERE.txt for deployment and test details.

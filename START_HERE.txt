@@ -1,0 +1,58 @@
+SIGMA F DAILY TIMES — STABLE STARTUP RUNTIME FIX
+Build: 12 December 2026
+
+WHAT THIS FIXES
+The uploaded build had a confirmed JavaScript runtime error in locale-fix.js.
+The localization routine recursively visited childNodes, including HTML comment
+nodes, then passed a comment node into Element.closest(). Since comment nodes do
+not implement closest(), applySettings() threw an exception. That interrupted
+initializeApp() before it could bind page controls or call loadNews(). This is why
+the page could appear to open but the navigation and news feed did not work.
+
+CHANGES IN THIS BUILD
+- Ignore comment/document/unsupported node types before translation.
+- Make localization errors non-fatal to the main app startup.
+- Remove the document-wide MutationObserver; refresh language only at known
+  points when settings or specific content sections change.
+- Re-translate dynamic news, bookmark, Rewards, Shop, Streak and Coins content
+  after those sections render.
+- Previous stable-startup runtime build used cache v7; the current crossword update uses v8.
+- Preserve the existing Founder Vault (4 exclusive entries), Rewards Shop,
+  virtual Sigma Coins, Streak, Firebase configuration, PWA and GNews Worker URL.
+
+DEPLOY
+1. Extract this ZIP.
+2. Upload all files INSIDE the extracted folder to the ROOT of your existing
+   Cloudflare Pages project (do not upload the enclosing folder).
+3. Deploy as Production.
+4. Keep the existing Cloudflare Worker deployed separately. The worker.js file
+   included for reference/configuration is not automatically deployed by Pages.
+5. Close SIGMA PWA fully. Open https://sigmafdailytimes.pages.dev/ once in Chrome
+   while online, then reopen the installed PWA. Do not clear browser storage.
+
+TESTS RUN IN THIS ENVIRONMENT
+- node --check passed for script.js, rewards.js, locale-fix.js, pwa-register.js,
+  and worker.js.
+- HTML structure check found no duplicate IDs and no missing local assets.
+- Browser DOM test with a mocked Worker response: 10 test articles returned,
+  9 news cards rendered, status showed 10 articles, navigation to Shop worked,
+  and all 33 Shop entries rendered.
+- Founder UI test with a simulated founder UID: Founder Vault appeared with all
+  4 exclusive items and Founder Infinite Coins showed as infinity.
+- Localization change test switched the document language successfully.
+
+LIMITATIONS
+The browser tests use test data and simulated Firebase authentication/Firestore;
+they are not a live Firebase sign-in or real-device performance test. Your
+screenshot already demonstrated that the deployed Worker returns a valid GNews
+JSON response. After deployment, verify real Google sign-in and news fetch on the
+Cloudflare Pages origin. The GNews free plan may return delayed articles according
+to the API plan; that does not mean the Worker is broken.
+
+
+DAILY CROSSWORD ROTATION UPDATE — v8
+- Replaced the fixed four-word crossword with a curated daily puzzle deck.
+- English mode has 17 distinct 5x5 puzzle boards; Indonesian mode has 12.
+- The board is selected from the Asia/Jakarta calendar date and is stable for the whole day.
+- It refreshes when opening the Crossword page after a date change, and also at midnight if that page is already open.
+- The board remains 5x5; across/down crossings are checked for letter conflicts.

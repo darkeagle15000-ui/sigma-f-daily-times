@@ -1,0 +1,23 @@
+SIGMA F DAILY TIMES — PWA BUILD
+
+WHAT THIS ADDS
+- Web app manifest for installable app identity, icon, colors, and standalone display.
+- Service worker registration and safe static-shell caching.
+- Network-first page loading; offline fallback to the last cached app shell.
+- Authentication, Firestore, news API, and other cross-origin requests are NOT cached.
+
+DEPLOY
+1. Extract this ZIP.
+2. Upload ALL files and folders to the root of the existing Cloudflare Pages project, replacing the previous deployed files.
+3. Wait for deployment to finish.
+4. Open https://sigmafdailytimes.pages.dev/ in Chrome on Android.
+5. Tap the three-dot menu > Install app (or Add to Home screen) > Install.
+6. Launch the SIGMA F icon from the home screen.
+
+IMPORTANT
+- This is an installable PWA, not a Play Store APK.
+- The service worker enables the install experience and limited offline shell; live news, sign-in, Firestore, and other network features still need internet.
+- After deployment, close any old installed window and reopen it. If an old version remains, open the site in Chrome, refresh, and allow a moment for the service worker to update.
+
+
+Loader repair: the splash screen now has an independent fail-safe and will dismiss after DOM readiness or at most 9 seconds. Service worker cache was versioned to v2 and app assets now prefer fresh network files.
